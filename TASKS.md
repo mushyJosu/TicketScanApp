@@ -20,9 +20,13 @@ Este plan sigue la sección 2 de TicketScanApp_Ruta_de_Construccion.md. Para imp
 
 ## Acuerdos de trabajo
 
-- Lean la etapa en PROGRESS.md. Si la tarea activa es de Josué, Codex solo verifica el estado desde el remoto.
-- Usen una rama por tarea. Ricardo puede usar feat/ricardo/03-android-auth como modelo. Una rama reutilizada debe pertenecer al mismo autor y tarea.
-- Acuerden el contrato OpenAPI antes de cambiar la interfaz entre Android y la API. Avisen si ambos necesitan el mismo archivo.
-- Corran las pruebas requeridas por AGENTS.md y las de cada cambio antes de publicar. Registren comandos, resultados, verificaciones que dependan de dispositivo o servicios y enlace de la rama o PR en PROGRESS.md.
-- Cada integrante publica cambios revisables desde su cuenta de GitHub, con su identidad y fecha reales. Ricardo publica la base inicial en main. Los cambios posteriores se integran mediante PR a main. Una tarea se cierra cuando el resultado está integrado y su evidencia cumple el criterio de cierre.
-- Mantengan los secretos, archivos locales y artefactos fuera de Git. Para hardware, apliquen AGENTS.md y las decisiones cerradas de la ruta.
+- Los únicos archivos de planificación compartidos son [TASKS.md](TASKS.md) y [PROGRESS.md](PROGRESS.md) en origin/main. Codex y Antigravity consultan esas versiones al sincronizar. Los borradores locales se usan para preparar cambios en su rama.
+- Cada integrante usa su propia cuenta de GitHub, con su identidad y fecha reales. Cada etapa tiene una rama feat/ricardo/<id>-<tema> o feat/josue/<id>-<tema> y un pull request hacia main. Las reglas de arquitectura y pruebas de [AGENTS.md](AGENTS.md) siguen aplicando.
+- Acuerden el contrato OpenAPI antes de cambiar la interfaz entre Android y la API. Avisen si necesitan tocar el mismo archivo. Mantengan credenciales, archivos locales y artefactos fuera de Git.
+
+## Relevo por pull request
+
+1. **Autor.** Tras probar la etapa, actualiza PROGRESS.md en su rama con el resultado, la evidencia y la etapa que seguiría. Abre un PR hacia main con título [ID] Nombre de la etapa, usando la plantilla. El PR queda listo para revisión cuando las pruebas están registradas y deja explícito cualquier bloqueo.
+2. **Revisor e integrador.** Al sincronizar, ambos agentes revisan primero los PR listos de la etapa activa, incluso si todavía esperan una dependencia para programar. Ricardo revisa e integra los PR de Josué. Josué revisa e integra los de Ricardo. El autor atiende las correcciones en su propia rama.
+3. **Integración.** El revisor verifica autoría, alcance, dependencias, resultado de pruebas, estado de la rama y ausencia de conflictos. Si cumple, fusiona por la opción Create a merge commit de GitHub para conservar los commits originales. Verifica en main tanto la fusión como la actualización de PROGRESS.md. La siguiente etapa queda habilitada en ese momento. No se necesita un commit adicional para registrar el relevo.
+4. **Bloqueo.** Un PR en borrador, con pruebas pendientes, divergente o con conflictos sigue en la etapa actual. El revisor informa el problema y quién debe resolverlo. Si faltan permisos de fusión, el propietario integra cuando se hayan comprobado las condiciones. Si hay dos PR candidatos para la misma etapa, los autores acuerdan cuál queda listo.
