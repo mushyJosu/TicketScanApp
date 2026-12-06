@@ -1,0 +1,33 @@
+[versions]
+agp = "9.4.1"
+kotlin = "2.3.10"
+ksp = "2.3.6"
+hilt = "2.60.1"
+compose = "2026.02.01"
+activity = "1.13.0"
+lifecycle = "2.11.0"
+retrofit = "3.0.0"
+serialization = "1.8.0"
+
+[libraries]
+datastore = { module = "androidx.datastore:datastore-preferences", version = "1.1.7" }
+navigation = { module = "androidx.navigation:navigation-compose", version = "2.8.7" }
+androidx-core = { module = "androidx.core:core-ktx", version = "1.19.1" }
+junit = { module = "junit:junit", version = "4.13.2" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+retrofit-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
+serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

@@ -141,6 +141,36 @@ def test_register_requires_eight_characters(client: TestClient):
     assert minimum_password.status_code == 201
 
 
+@pytest.mark.parametrize("password", ["", "        ", "\t\n\u00a0\u0085" * 2])
+def test_auth_rejects_passwords_without_content(client: TestClient, password: str):
+    credentials = {"email": "espacios@example.com", "password": password}
+    register = client.post(
+        "/auth/register",
+        json={**credentials, "name": "Cuenta de prueba", "role": "cliente"},
+    )
+    login = client.post("/auth/login", json=credentials)
+
+    assert register.status_code == 422
+    assert login.status_code == 422
+
+
+def test_auth_preserves_spaces_in_passwords_with_content(client: TestClient):
+    credentials = {"email": "clave@example.com", "password": "  clave "}
+    register = client.post(
+        "/auth/register",
+        json={**credentials, "name": "Cuenta de prueba", "role": "cliente"},
+    )
+    login = client.post("/auth/login", json=credentials)
+    trimmed_login = client.post(
+        "/auth/login",
+        json={**credentials, "password": credentials["password"].strip()},
+    )
+
+    assert register.status_code == 201
+    assert login.status_code == 200
+    assert trimmed_login.status_code == 401
+
+
 def test_login_wrong_password_returns_401(client: TestClient):
     client.post(
         "/auth/register",
