@@ -1,17 +1,19 @@
 # PROGRESS.md — TicketScanApp
 
-## Punto de partida
+Este archivo y [TASKS.md](TASKS.md) en main son el plan compartido por Codex y Antigravity. El estado incluido en un PR se hace efectivo al integrarlo.
 
-- **Repositorio** · mushyJosu/TicketScanApp.
-- **Configuración inicial y etapa 01** · Ricardo integra los documentos de referencia, la configuración del repositorio y el [contrato de API y datos](docs/contrato-api.md). La etapa se cierra al comprobar este commit en main.
-- **Siguiente etapa** · 02 — API base. Responsable: **Josué**. Se habilita al confirmar la integración de la etapa 01.
-- **Etapa 03** · Android y autenticación. Responsable: **Ricardo**. Espera la API base de la etapa 02.
+## Estado actual
+
+- **Etapa 01** · Configuración inicial, documentación y contrato. **Verificada** en main con el commit 02b0f18 de Ricardo.
+- **Etapa 02** · API base. **Habilitada** para Josué. Debe implementar y comprobar salud, registro, inicio de sesión y perfil con el [contrato de API y datos](docs/contrato-api.md).
+- **Revisor e integrador de la etapa 02** · Ricardo. Cuando Josué abra el PR listo para revisión, Codex lo revisa antes de volver a evaluar si le toca desarrollar.
+- **Etapa siguiente** · 03 — Android y autenticación, a cargo de Ricardo. Depende de que el resultado de la etapa 02 esté integrado y verificado en main.
 
 ## Registro
 
 | Fecha | Etapa | Responsable | Estado | Evidencia y siguiente acción |
 | --- | --- | --- | --- | --- |
-| 5 de diciembre de 2026 | 01 | Ricardo | Entregada en el commit inicial | Documentos de referencia conservados, esquema y contrato revisados, dependencias del plan y archivos excluidos comprobados. Verificar la publicación del commit en main. |
-| — | 02 | Josué | Pendiente | Implementar y probar salud, registro, inicio de sesión y perfil con el contrato de la etapa 01. |
+| 5 de diciembre de 2026 | 01 | Ricardo | Verificada | 02b0f18 en main. Documentos de referencia íntegros, esquema y contrato revisados, dependencias del plan y archivos excluidos comprobados. |
+| — | 02 | Josué | Habilitada | Implementar la API base y entregar un PR listo para revisión de Ricardo con pruebas y evidencia de integración. |
 
-Registra una entrada por cambio de estado real. Usa Pendiente, En curso, En revisión, Integrada, Verificada o Bloqueada. Incluye la rama o PR, el commit integrado, las pruebas y lo que falta. Una etapa se habilita cuando sus dependencias aparecen en main y cumplen el criterio de cierre de [TASKS.md](TASKS.md). Si la etapa actual es de Josué, Codex consulta el estado del remoto. La automatización se detiene al verificar todas las etapas.
+Cuando una etapa esté lista, su autor registra en el PR el resultado de sus pruebas, el avance de la etapa y el siguiente responsable. En main, el PR fusionado y esta bitácora son la evidencia del relevo. Si un bloqueo impide fusionar, se conserva la etapa actual y se identifica quién debe resolverlo. La automatización se detiene cuando todas las etapas se han integrado y verificado.

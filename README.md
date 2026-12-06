@@ -12,7 +12,7 @@ La etapa 01 fija el esquema y el contrato para que Josué pueda implementar la A
 - [Orden y responsables](TASKS.md)
 - [Estado y evidencias](PROGRESS.md)
 
-Josué mantiene su trabajo desde Antigravity y Ricardo desde Codex. A partir de la base inicial, cada integrante publica su trabajo en una rama propia y la integración se revisa mediante un pull request a main.
+Josué usa Antigravity y Ricardo usa Codex. Ambos consultan TASKS.md y PROGRESS.md en main como plan compartido. El autor abre el pull request y el otro integrante revisa e integra. El procedimiento de relevo está en TASKS.md.
 
 ## Procedencia
 
