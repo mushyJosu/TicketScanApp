@@ -1,10 +1,15 @@
 package com.upchiapas.ticketscan.core.navigation
 
+
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -15,6 +20,8 @@ import com.upchiapas.ticketscan.features.auth.presentation.screens.ProfileScreen
 import com.upchiapas.ticketscan.features.auth.presentation.screens.RegisterScreen
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginUiState
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginViewModel
+import com.upchiapas.ticketscan.features.expenses.presentation.screens.RegisterExpenseScreen
+import com.upchiapas.ticketscan.features.expenses.presentation.viewmodels.RegisterExpenseViewModel
 
 @Composable
 fun AppNavHost(state: LoginUiState, viewModel: LoginViewModel) {
@@ -49,14 +56,30 @@ fun AppNavHost(state: LoginUiState, viewModel: LoginViewModel) {
             }
         }
     } else {
-        key(profile.role) {
+        key(profile.id, profile.role) {
             val navController = rememberNavController()
             val home = when (profile.role) {
                 UserRole.CLIENTE -> "cliente"
                 UserRole.CONTADOR -> "contador"
             }
             NavHost(navController, startDestination = home) {
-                composable("cliente") { ProfileScreen("Inicio de Cliente", profile, state, viewModel::logout) }
+                composable("cliente") {
+                    AuthPage {
+                        Text(profile.name)
+                        Button(onClick = { navController.navigate("gasto") }) { Text("Registrar gasto") }
+                        Button(onClick = viewModel::logout, enabled = !state.loading) { Text("Cerrar sesión") }
+                    }
+                }
+                composable("gasto") {
+                    val expense: RegisterExpenseViewModel = hiltViewModel()
+                    val form by expense.state.collectAsStateWithLifecycle()
+                    val back: () -> Unit = { navController.popBackStack() }
+                    LaunchedEffect(form.savedMonth) {
+                        if (form.savedMonth != null) back()
+                    }
+                    BackHandler(enabled = form.saving) {}
+                    RegisterExpenseScreen(form, expense::submit, back)
+                }
                 composable("contador") { ProfileScreen("Inicio de Contador", profile, state, viewModel::logout) }
             }
         }

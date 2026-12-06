@@ -17,11 +17,13 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-    private val json = Json { ignoreUnknownKeys = true }
+    @Provides
+    @Singleton
+    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
 
     @Provides
     @Singleton
-    fun provideRetrofit(auth: AuthInterceptor, unauthorized: UnauthorizedInterceptor): Retrofit =
+    fun provideRetrofit(auth: AuthInterceptor, unauthorized: UnauthorizedInterceptor, json: Json): Retrofit =
         Retrofit.Builder()
             .baseUrl(BuildConfig.API_URL)
             .client(OkHttpClient.Builder().addInterceptor(auth).addInterceptor(unauthorized).build())

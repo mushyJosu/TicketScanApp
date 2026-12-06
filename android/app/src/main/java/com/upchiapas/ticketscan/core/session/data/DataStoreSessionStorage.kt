@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.upchiapas.ticketscan.core.database.CacheCleaner
 import com.upchiapas.ticketscan.core.session.domain.Session
 import com.upchiapas.ticketscan.core.session.domain.SessionStorage
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,6 +24,7 @@ private val sessionKey = stringPreferencesKey("encrypted_session")
 class DataStoreSessionStorage @Inject constructor(
     @ApplicationContext context: Context,
     private val cipher: TokenCipher,
+    private val cacheCleaner: CacheCleaner,
 ) : SessionStorage {
     private val dataStore = context.sessionDataStore
     private val mutex = Mutex()
@@ -51,8 +53,10 @@ class DataStoreSessionStorage @Inject constructor(
 
     override suspend fun clear(expectedToken: String?): Boolean = mutex.withLock {
         if (expectedToken != null && session?.token != expectedToken) return@withLock false
-        dataStore.edit { it.remove(sessionKey) }
-        session = null
+        cacheCleaner.clear {
+            dataStore.edit { it.remove(sessionKey) }
+            session = null
+        }
         true
     }
 
