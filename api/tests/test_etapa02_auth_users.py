@@ -1,23 +1,40 @@
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core.config import settings
-from app.core.database import get_db
-from app.main import app
+@pytest.fixture()
+def api_settings(monkeypatch):
+    monkeypatch.setenv("JWT_SECRET", "clave-de-prueba-exclusiva-para-la-suite-local")
+    from app.core.config import Settings
+
+    return Settings
+
+
+@pytest.mark.parametrize("secret", [None, "cambia-este-secreto-por-uno-largo-y-aleatorio"])
+def test_jwt_secret_is_required(api_settings, monkeypatch, secret):
+    if secret is None:
+        monkeypatch.delenv("JWT_SECRET")
+    else:
+        monkeypatch.setenv("JWT_SECRET", secret)
+
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        api_settings(_env_file=None)
 
 
 @pytest.fixture()
-def client(monkeypatch):
+def client(monkeypatch, api_settings):
+    from app.core.database import get_db
+    from app.main import app
+
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
     monkeypatch.setattr("app.main.engine", engine)
-    monkeypatch.setattr(settings, "jwt_secret", "clave-de-prueba-exclusiva-para-la-suite-local")
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
     def override_get_db():
@@ -109,6 +126,19 @@ def test_register_invalid_role_returns_422(client: TestClient):
         },
     )
     assert res.status_code == 422
+
+
+def test_register_requires_eight_characters(client: TestClient):
+    payload = {
+        "name": "Cuenta de prueba",
+        "email": "registro@example.com",
+        "role": "cliente",
+    }
+    short_password = client.post("/auth/register", json={**payload, "password": "1234567"})
+    assert short_password.status_code == 422
+
+    minimum_password = client.post("/auth/register", json={**payload, "password": "12345678"})
+    assert minimum_password.status_code == 201
 
 
 def test_login_wrong_password_returns_401(client: TestClient):
