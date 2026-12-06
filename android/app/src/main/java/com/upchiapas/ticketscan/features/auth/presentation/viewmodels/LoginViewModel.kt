@@ -3,6 +3,7 @@ package com.upchiapas.ticketscan.features.auth.presentation.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.upchiapas.ticketscan.core.session.domain.SessionEvents
+import com.upchiapas.ticketscan.features.auth.domain.PasswordValidation
 import com.upchiapas.ticketscan.features.auth.domain.entities.UserProfile
 import com.upchiapas.ticketscan.features.auth.domain.entities.UserRole
 import com.upchiapas.ticketscan.features.auth.domain.usescases.LoginUseCase
@@ -53,8 +54,8 @@ class LoginViewModel @Inject constructor(
 
     fun login(email: String, password: String) {
         if (mutableState.value.loading) return
-        if (email.isBlank() || password.isBlank()) {
-            mutableState.value = LoginUiState(error = "Ingresa tu correo y contraseña.")
+        if (email.isBlank() || !PasswordValidation.canLogin(password)) {
+            mutableState.value = LoginUiState(error = "Ingresa tu correo y una contraseña válida.")
             return
         }
         mutableState.value = LoginUiState(loading = true)
@@ -68,8 +69,8 @@ class LoginViewModel @Inject constructor(
 
     fun register(name: String, email: String, password: String, role: UserRole?) {
         if (mutableState.value.loading) return
-        if (name.trim().length < 2 || email.isBlank() || password.length < 8 || role == null) {
-            mutableState.value = LoginUiState(error = "Revisa el nombre, correo, rol y la contraseña de al menos ocho caracteres.")
+        if (name.trim().length < 2 || email.isBlank() || !PasswordValidation.canRegister(password) || role == null) {
+            mutableState.value = LoginUiState(error = "Revisa el nombre, correo, rol y la contraseña. Usa entre 8 y 128 caracteres, con al menos uno distinto de un espacio.")
             return
         }
         mutableState.value = LoginUiState(loading = true)

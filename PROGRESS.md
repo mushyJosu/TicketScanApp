@@ -15,6 +15,6 @@ Este archivo y [TASKS.md](TASKS.md) en main son el plan compartido por Codex y A
 | --- | --- | --- | --- | --- |
 | 5 de diciembre de 2026 | 01 | Ricardo | Verificada | 02b0f18 en main. Documentos de referencia íntegros, esquema y contrato revisados, dependencias del plan y archivos excluidos comprobados. |
 | 6 de diciembre de 2026 | 02 | Josué | Verificada | PR #2 integrado. Ricardo reprodujo nueve pruebas con SQLite. |
-| 6 de diciembre de 2026 | 03 | Ricardo | Lista para revisión | Compilación debug y siete pruebas unitarias. En Pixel 6 con FastAPI y SQLite local pasaron el registro, el login y la navegación de ambos roles, el cifrado y la restauración, el cierre de sesión y el retorno al login tras un 401. |
+| 6 de diciembre de 2026 | 03 | Ricardo | Lista para revisión | Corrección de contraseñas probada en Android y FastAPI. Ambos flujos rechazan contraseñas sin contenido y conservan los espacios de una contraseña válida. Pasaron la compilación debug y 10 pruebas Android, y las 13 pruebas de la API. El flujo original se verificó en Pixel 6 contra FastAPI y SQLite local. |
 
 Cuando una etapa esté lista, su autor registra en el PR el resultado de sus pruebas, el avance de la etapa y el siguiente responsable. En main, el PR fusionado y esta bitácora son la evidencia del relevo. Si un bloqueo impide fusionar, se conserva la etapa actual y se identifica quién debe resolverlo. La automatización se detiene cuando todas las etapas se han integrado y verificado.
