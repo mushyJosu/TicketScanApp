@@ -28,6 +28,26 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        val firebaseFile = project.file("google-services.json")
+        if (firebaseFile.isFile) {
+            val firebase = groovy.json.JsonSlurper().parse(firebaseFile) as Map<*, *>
+            val info = firebase["project_info"] as Map<*, *>
+            val clients = firebase["client"] as List<*>
+            val client = clients.map { it as Map<*, *> }.first {
+                val ci = it["client_info"] as Map<*, *>
+                (ci["android_client_info"] as Map<*, *>)["package_name"] == "com.upchiapas.ticketscan"
+            }
+            val ci = client["client_info"] as Map<*, *>
+            val key = (client["api_key"] as List<*>).first() as Map<*, *>
+            resValue("string", "google_app_id", ci["mobilesdk_app_id"].toString())
+            resValue("string", "google_api_key", key["current_key"].toString())
+            resValue("string", "gcm_defaultSenderId", info["project_number"].toString())
+            resValue("string", "project_id", info["project_id"].toString())
+        }
+        for (channel in listOf("EMAIL", "PHONE", "WHATSAPP")) {
+            val value = providers.gradleProperty("ticketscan.support" + channel).orElse("").get()
+            buildConfigField("String", "SUPPORT_" + channel, groovy.json.JsonOutput.toJson(value))
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_URL", "\"${apiUrl.toASCIIString()}\"")
     }
@@ -35,10 +55,16 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
 dependencies {
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.text)
+    implementation(libs.firebase.messaging)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)

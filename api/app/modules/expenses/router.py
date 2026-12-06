@@ -11,6 +11,7 @@ from app.modules.expenses.schemas import (
     MonthlySummary,
 )
 from app.modules.expenses.service import ExpenseService
+from app.modules.reviews.service import summary
 from app.modules.users.models import User
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
@@ -46,9 +47,9 @@ def list_expenses(
 def monthly_summary(
     month: str | None = Query(default=None, pattern=MONTH_PATTERN),
     current_user: User = Depends(require_role("cliente")),
-    service: ExpenseService = Depends(get_expense_service),
+    db: Session = Depends(get_db),
 ) -> MonthlySummary:
-    return service.monthly_summary(current_user.id, month)
+    return summary(db, current_user.id, month)
 
 
 @router.get("/{expense_id}", response_model=ExpenseResponse)

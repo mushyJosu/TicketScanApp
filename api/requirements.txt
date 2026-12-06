@@ -9,3 +9,4 @@ pwdlib[argon2]>=0.2.1
 python-dotenv>=1.0.1
 pytest>=8.3.0
 httpx>=0.28.0
+firebase-admin>=6.6,<8

@@ -53,6 +53,9 @@ fun DashboardScreen(
     onRefresh: () -> Unit,
     onRegister: () -> Unit,
     onAccount: () -> Unit,
+    onScan: () -> Unit,
+    onLinks: () -> Unit,
+    onContact: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = ExpenseBackground, contentColor = ExpenseInk) {
         Column(
@@ -95,6 +98,11 @@ fun DashboardScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = ExpenseGreen, contentColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
             ) { Text("Registrar gasto") }
+            TextButton(onClick = onScan) { Text("Escanear ticket") }
+            Row {
+                TextButton(onClick = onLinks) { Text("Vínculos") }
+                TextButton(onClick = onContact) { Text("Contáctame") }
+            }
             if (summary != null && summary.latest.isEmpty()) {
                 Text("Todavía no hay gastos en este mes.", color = ExpenseMuted)
             }
@@ -155,6 +163,7 @@ private fun SummaryCard(
                 fontWeight = FontWeight.Bold,
             )
             if (summary != null) {
+                if (summary.reviewed) Text("Mes revisado por tu contador", fontWeight = FontWeight.Bold)
                 Text(
                     if (offline) "Datos guardados en este dispositivo" else
                         "Mes anterior: ${summary.previousMonthTotal.asCurrency()}",

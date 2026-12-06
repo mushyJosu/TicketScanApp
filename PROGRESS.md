@@ -10,6 +10,17 @@ Este archivo y [TASKS.md](TASKS.md) en main son el plan compartido por Codex y A
 - **Etapa 03** · Android y autenticación. **Verificada** e integrada en main con el merge `52ba650`. [PR #3](https://github.com/mushyJosu/TicketScanApp/pull/3)
 - **Etapa 04** · Gastos y Room. **Lista para revisión** de Ricardo. La API cubre el CRUD y el resumen mensual. En Android se verificaron el registro manual, la actualización del dashboard, la lectura sin conexión y el cierre de sesión. [PR #4](https://github.com/mushyJosu/TicketScanApp/pull/4)
 
+## Cierre de las etapas 04 a 09
+
+- **04** · La rama de cierre parte del PR #4 y conserva los commits de Josué. Incluye gastos, resumen mensual y caché con Room.
+- **05** · Cámara con CameraX, reconocimiento de texto en el dispositivo, aviso de poca luz, flash y vibración. El monto y la fecha reconocidos pasan al formulario para confirmar el gasto.
+- **06** · Formulario autenticado con persistencia en FastAPI. Los accesos directos de soporte se habilitan con la configuración local.
+- **07** · Alta y baja de dispositivos, invitaciones, aceptación, rechazo y revocación. Firebase se habilita con la configuración indicada en README.md.
+- **08** · Resumen y revisión mensual con autorización por vínculo activo. El cliente ve el estado del mes y el evento de FCM abre el mes revisado.
+- **09** · Pasaron 17 pruebas de FastAPI con SQLite, 12 pruebas unitarias de Android y la compilación de los APK de la app y de pruebas. Android Studio abrió y sincronizó el proyecto, compiló en modo debug e inició la app en el emulador Pixel 6. Desde la app se guardó un gasto en la API y se envió el formulario de contacto. Queda por verificar la entrega real de FCM y los componentes físicos de cámara, iluminación, flash y vibración en un dispositivo compatible.
+
+Las etapas 04 a 09 quedan pendientes de integración en main. La automatización de 30 minutos de Codex se encuentra pausada durante el cierre.
+
 ## Registro
 
 | Fecha | Etapa | Responsable | Estado | Evidencia y siguiente acción |

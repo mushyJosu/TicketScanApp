@@ -52,10 +52,12 @@ fun RegisterExpenseScreen(
     state: RegisterExpenseUiState,
     onSubmit: (String, LocalDate, ExpenseCategory?, String) -> Unit,
     onBack: () -> Unit,
+    initialAmount: String = "",
+    initialDate: String? = null,
 ) {
     var description by rememberSaveable { mutableStateOf("") }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var dateValue by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var amount by rememberSaveable { mutableStateOf(initialAmount) }
+    var dateValue by rememberSaveable { mutableStateOf(initialDate ?: LocalDate.now().toString()) }
     var category by rememberSaveable { mutableStateOf<ExpenseCategory?>(null) }
     val date = LocalDate.parse(dateValue)
     val context = LocalContext.current

@@ -4,6 +4,10 @@ from fastapi import FastAPI
 
 from app.core.database import Base, engine
 from app.modules.auth.router import router as auth_router
+from app.modules.reviews.router import router as reviews_router
+from app.modules.links.router import router as links_router
+from app.modules.devices.router import router as devices_router
+from app.modules.contact.router import router as contact_router
 from app.modules.expenses.models import Expense  # noqa: F401 (registra la tabla en Base.metadata)
 from app.modules.expenses.router import router as expenses_router
 from app.modules.users.models import User  # noqa: F401 (registra la tabla en Base.metadata)
@@ -27,6 +31,10 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(expenses_router)
+app.include_router(reviews_router)
+app.include_router(links_router)
+app.include_router(devices_router)
+app.include_router(contact_router)
 
 
 @app.get("/health", tags=["Health"])

@@ -9,6 +9,9 @@ sealed class AppException(message: String) : Exception(message) {
     data object EmailInUse : AppException("Ya existe una cuenta con ese correo.")
     data object Network : AppException("No se pudo conectar con la API.")
     data object InvalidInput : AppException("Revisa los datos que ingresaste.")
+    data object Forbidden : AppException("Ya no tienes acceso a esta información.")
+    data object NotFound : AppException("No se encontró el recurso solicitado.")
+    data object Conflict : AppException("La invitación o revisión ya existe.")
     data object Unknown : AppException("No se pudo completar la operación.")
 }
 

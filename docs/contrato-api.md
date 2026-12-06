@@ -38,7 +38,7 @@ Para habilitar la etapa 03 se comprueban esas cuatro operaciones contra la API a
 | 04 | POST y GET /expenses, GET/PUT/DELETE /expenses/{expense_id}, GET /expenses/summary?month=YYYY-MM | Cliente, solo sus propios gastos. |
 | 05 | OCR y confirmación de gasto reutilizan el contrato de la etapa 04 | El procesamiento de la imagen ocurre en el dispositivo. |
 | 06 | POST /contact | Cualquiera de los dos roles autenticados. |
-| 07 | POST/DELETE /devices, POST /links/invitations, GET /links/invitations/pending, POST /links/invitations/{id}/accept y /reject, GET /links/clients, DELETE /links/{id} | Dispositivos del usuario actual. Contador invita y lista clientes. Cliente responde y puede revocar su vínculo. |
+| 07 | POST/DELETE /devices, POST /links/invitations, GET /links/invitations/pending, POST /links/invitations/{id}/accept y /reject, GET /links/clients, GET /links/accountants, DELETE /links/{id} | Dispositivos del usuario actual. Contador invita y lista clientes. Cliente responde y puede revocar su vínculo. |
 | 08 | GET /clients/{client_id}/summary?month=YYYY-MM, POST /clients/{client_id}/reviews | Contador con vínculo activo. Al marcar revisión se notifica al cliente. |
 
 La baja de un dispositivo usa DELETE /devices/{id}. Los eventos de notificación conservan los nombres invitation_received y month_reviewed de la ruta original.

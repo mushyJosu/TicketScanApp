@@ -2,6 +2,8 @@
 
 Este plan sigue la sección 2 de TicketScanApp_Ruta_de_Construccion.md. Para implementarlo se aplica también AGENTS.md. Ricardo usa Codex y establece la base inicial. Josué usa Antigravity y se encarga de la API base y de la etapa completa de gastos y Room. Cada subtarea comienza cuando su dependencia está verificada en main.
 
+Para el cierre del 6 de diciembre de 2026, Ricardo reúne las etapas 04 a 09 en un solo PR, en orden de construcción y conservando los commits de Josué de la etapa 04. La automatización de Codex queda pausada durante este cierre. PROGRESS.md registra la verificación y los pendientes de integración.
+
 | ID | Etapa y alcance | Responsable | Depende de | Evidencia para cerrar |
 | --- | --- | --- | --- | --- |
 | 01 | Configurar el repositorio, acreditar la documentación original y revisar esquema y contrato de endpoints. | Ricardo | Base inicial autorizada | Documentación de referencia íntegra, reglas de exclusión y contrato verificables en main. |
