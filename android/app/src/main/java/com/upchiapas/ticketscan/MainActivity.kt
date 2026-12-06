@@ -7,7 +7,7 @@ import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.upchiapas.ticketscan.features.auth.presentation.screens.LoginScreen
+import com.upchiapas.ticketscan.core.navigation.AppNavHost
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             MaterialTheme {
-                LoginScreen(state, viewModel::login, viewModel::logout)
+                AppNavHost(state, viewModel)
             }
         }
     }

@@ -44,6 +44,8 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
+    implementation(libs.datastore)
+    implementation(libs.navigation)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.retrofit)

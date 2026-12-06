@@ -20,7 +20,7 @@ Josué usa Antigravity y Ricardo usa Codex. Ambos consultan TASKS.md y PROGRESS.
 2. Abre `android/` en Android Studio con un JDK compatible con Gradle 9.6 y el SDK 37. En Windows, compila con `gradlew.bat assembleDebug`.
 3. Ejecuta la variante debug en el emulador. Usa `http://10.0.2.2:8000/` por defecto. Para otra API, pasa `-Pticketscan.apiUrl=https://tu-api/` al compilar. HTTP local está habilitado únicamente en la variante debug.
 
-Registra una cuenta de prueba en `/docs` de la API y úsala para iniciar sesión en Android. La app consulta `/users/me` y muestra el nombre y rol de la cuenta. La sesión de este incremento dura mientras la pantalla está activa.
+Crea una cuenta de prueba desde Android y elige Cliente o Contador. Al iniciar sesión, la app consulta el perfil y abre la pantalla del rol correspondiente. La sesión se restaura al abrir la app y se elimina al cerrar sesión o al recibir un 401 en una solicitud autenticada.
 
 ## Procedencia
 
