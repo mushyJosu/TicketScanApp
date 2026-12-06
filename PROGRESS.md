@@ -6,6 +6,7 @@ Este archivo y [TASKS.md](TASKS.md) en main son el plan compartido por Codex y A
 
 - **Etapa 01** · Configuración inicial, documentación y contrato. **Verificada** en main con el commit 02b0f18 de Ricardo.
 - **Etapa 02** · API base. **Habilitada** para Josué. Debe implementar y comprobar salud, registro, inicio de sesión y perfil con el [contrato de API y datos](docs/contrato-api.md).
+- **Evidencia de la rama de etapa 02** · Compilación de sintaxis y seis pruebas con SQLite aprobadas. Verificadas por HTTP local las cuatro rutas con Uvicorn, ambos roles, contraseña incorrecta y perfil sin token. Falta la prueba con PostgreSQL en el entorno accesible desde Android.
 - **Revisor e integrador de la etapa 02** · Ricardo. Cuando Josué abra el PR listo para revisión, Codex lo revisa antes de volver a evaluar si le toca desarrollar.
 - **Etapa siguiente** · 03 — Android y autenticación, a cargo de Ricardo. Depende de que el resultado de la etapa 02 esté integrado y verificado en main.
 

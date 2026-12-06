@@ -1,0 +1,32 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.core.database import Base, engine
+from app.modules.auth.router import router as auth_router
+from app.modules.users.models import User  # noqa: F401 (registra la tabla en Base.metadata)
+from app.modules.users.router import router as users_router
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Crea las tablas si aún no existen al iniciar la API."""
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(
+    title="TicketScanApp API",
+    version="0.1.0",
+    description="API REST para escaneo de tickets, gastos mensuales y revisión contable.",
+    lifespan=lifespan,
+)
+
+app.include_router(auth_router)
+app.include_router(users_router)
+
+
+@app.get("/health", tags=["Health"])
+def health_check() -> dict[str, str]:
+    """Endpoint público para verificar estado y despertar el servicio en Render."""
+    return {"status": "ok"}

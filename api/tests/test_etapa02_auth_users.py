@@ -1,0 +1,136 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.main import app
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    monkeypatch.setattr("app.main.engine", engine)
+    monkeypatch.setattr(settings, "jwt_secret", "clave-de-prueba-exclusiva-para-la-suite-local")
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        engine.dispose()
+
+
+def test_health_endpoint(client: TestClient):
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok"}
+
+
+def test_register_login_and_me_for_both_roles(client: TestClient):
+    for idx, role in enumerate(("cliente", "contador"), start=1):
+        email = f"usuario{idx}@example.com"
+        password = "Password123!"
+
+        reg = client.post(
+            "/auth/register",
+            json={
+                "name": f"Usuario {role}",
+                "email": email.upper(),
+                "password": password,
+                "role": role,
+            },
+        )
+        assert reg.status_code == 201
+        reg_body = reg.json()
+        assert reg_body["email"] == email
+        assert reg_body["role"] == role
+        assert "password_hash" not in reg_body
+
+        login = client.post(
+            "/auth/login",
+            json={"email": email, "password": password},
+        )
+        assert login.status_code == 200
+        login_body = login.json()
+        assert login_body["token_type"] == "bearer"
+        assert login_body["user"]["email"] == email
+        assert login_body["user"]["role"] == role
+
+        me = client.get(
+            "/users/me",
+            headers={"Authorization": f"Bearer {login_body['access_token']}"},
+        )
+        assert me.status_code == 200
+        assert me.json()["email"] == email
+        assert me.json()["role"] == role
+
+
+def test_register_duplicate_email_returns_409(client: TestClient):
+    payload = {
+        "name": "Ana Cliente",
+        "email": "ana@example.com",
+        "password": "Password123!",
+        "role": "cliente",
+    }
+    first = client.post("/auth/register", json=payload)
+    assert first.status_code == 201
+
+    second = client.post(
+        "/auth/register",
+        json={**payload, "email": "ANA@example.com"},
+    )
+    assert second.status_code == 409
+
+
+def test_register_invalid_role_returns_422(client: TestClient):
+    res = client.post(
+        "/auth/register",
+        json={
+            "name": "Admin",
+            "email": "admin@example.com",
+            "password": "Password123!",
+            "role": "admin",
+        },
+    )
+    assert res.status_code == 422
+
+
+def test_login_wrong_password_returns_401(client: TestClient):
+    client.post(
+        "/auth/register",
+        json={
+            "name": "Carlos",
+            "email": "carlos@example.com",
+            "password": "Password123!",
+            "role": "cliente",
+        },
+    )
+    res = client.post(
+        "/auth/login",
+        json={"email": "carlos@example.com", "password": "WrongPassword"},
+    )
+    assert res.status_code == 401
+
+
+def test_users_me_without_or_invalid_token_returns_401(client: TestClient):
+    no_token = client.get("/users/me")
+    assert no_token.status_code == 401
+
+    bad_token = client.get("/users/me", headers={"Authorization": "Bearer token-invalido"})
+    assert bad_token.status_code == 401
