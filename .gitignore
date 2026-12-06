@@ -1,0 +1,41 @@
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+local.properties
+google-services.json
+*firebase-adminsdk*.json
+service-account*.json
+key.properties
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Android Studio y Gradle
+.idea/
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+*.apk
+*.aab
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Sistema
+.DS_Store
+Thumbs.db
