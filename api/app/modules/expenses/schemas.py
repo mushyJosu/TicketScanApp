@@ -48,3 +48,18 @@ class ExpenseResponse(BaseModel):
     description: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class CategoryTotal(BaseModel):
+    category: ExpenseCategory
+    total: MoneyDecimal
+
+
+class MonthlySummary(BaseModel):
+    month: str
+    total: MoneyDecimal
+    previous_month_total: MoneyDecimal
+    by_category: list[CategoryTotal]
+    latest: list[ExpenseResponse]
+    reviewed: bool = False
+    reviewed_at: datetime | None = None

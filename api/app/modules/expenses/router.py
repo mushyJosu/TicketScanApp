@@ -8,6 +8,7 @@ from app.modules.expenses.schemas import (
     ExpenseCreateRequest,
     ExpenseResponse,
     ExpenseUpdateRequest,
+    MonthlySummary,
 )
 from app.modules.expenses.service import ExpenseService
 from app.modules.users.models import User
@@ -39,6 +40,15 @@ def list_expenses(
 ) -> list[ExpenseResponse]:
     """Lista los gastos del mes (por defecto el mes actual) del cliente autenticado."""
     return service.list_expenses(current_user.id, month)
+
+
+@router.get("/summary", response_model=MonthlySummary)
+def monthly_summary(
+    month: str | None = Query(default=None, pattern=MONTH_PATTERN),
+    current_user: User = Depends(require_role("cliente")),
+    service: ExpenseService = Depends(get_expense_service),
+) -> MonthlySummary:
+    return service.monthly_summary(current_user.id, month)
 
 
 @router.get("/{expense_id}", response_model=ExpenseResponse)

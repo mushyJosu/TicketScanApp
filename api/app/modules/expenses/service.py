@@ -1,14 +1,20 @@
 from calendar import monthrange
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 
 from app.modules.expenses.models import Expense
 from app.modules.expenses.repository import ExpenseRepository
 from app.modules.expenses.schemas import (
+    CategoryTotal,
     ExpenseCreateRequest,
+    ExpenseResponse,
     ExpenseUpdateRequest,
+    MonthlySummary,
 )
+
+RECENT_EXPENSE_LIMIT = 5
 
 
 def resolve_month(month: str | None) -> str:
@@ -48,6 +54,29 @@ class ExpenseService:
         target_month = resolve_month(month)
         start, end = month_bounds(target_month)
         return self.repository.list_by_user_and_range(user_id, start, end)
+
+    def monthly_summary(self, user_id: int, month: str | None) -> MonthlySummary:
+        target_month = resolve_month(month)
+        start, end = month_bounds(target_month)
+        categories = self.repository.totals_by_category(user_id, start, end)
+        previous_total = Decimal("0.00")
+        if start > date.min:
+            previous_end = start - timedelta(days=1)
+            previous_start = previous_end.replace(day=1)
+            previous_categories = self.repository.totals_by_category(
+                user_id, previous_start, previous_end,
+            )
+            previous_total = sum((total for _, total in previous_categories), previous_total)
+        latest = self.repository.list_by_user_and_range(
+            user_id, start, end, limit=RECENT_EXPENSE_LIMIT,
+        )
+        return MonthlySummary(
+            month=target_month,
+            total=sum((total for _, total in categories), Decimal("0.00")),
+            previous_month_total=previous_total,
+            by_category=[CategoryTotal(category=category, total=total) for category, total in categories],
+            latest=[ExpenseResponse.model_validate(expense) for expense in latest],
+        )
 
     def get_expense(self, user_id: int, expense_id: int) -> Expense:
         expense = self.repository.get_by_id_and_user(expense_id, user_id)
