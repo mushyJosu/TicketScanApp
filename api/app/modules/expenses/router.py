@@ -5,6 +5,7 @@ from app.core.database import get_db
 from app.core.deps import require_role
 from app.modules.expenses.repository import ExpenseRepository
 from app.modules.expenses.schemas import (
+    MONTH_PATTERN,
     ExpenseCreateRequest,
     ExpenseResponse,
     ExpenseUpdateRequest,
@@ -16,7 +17,6 @@ from app.modules.users.models import User
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
 
-MONTH_PATTERN = r"^[0-9]{4}-(0[1-9]|1[0-2])$"
 
 
 def get_expense_service(db: Session = Depends(get_db)) -> ExpenseService:

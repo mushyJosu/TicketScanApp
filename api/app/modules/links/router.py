@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import require_role
-from app.modules.links import repository, service
+from app.modules.links import service
 from app.modules.links.schemas import InvitationRequest, LinkResponse
 from app.modules.users.models import User
 from app.notifications.fcm import notify
@@ -22,7 +22,7 @@ def invite(payload: InvitationRequest, tasks: BackgroundTasks, user: User = Depe
 
 @router.get("/invitations/pending", response_model=list[LinkResponse])
 def pending(user: User = Depends(require_role("cliente")), db: Session = Depends(get_db)):
-    return [service.response(link, accountant) for link, accountant in repository.pending(db, user.id)]
+    return service.pending(db, user.id)
 
 
 @router.post("/invitations/{link_id}/accept")
@@ -37,13 +37,12 @@ def reject(link_id: int, user: User = Depends(require_role("cliente")), db: Sess
 
 @router.get("/clients", response_model=list[LinkResponse])
 def clients(user: User = Depends(require_role("contador")), db: Session = Depends(get_db)):
-    return [LinkResponse(id=client.id, name=client.name, email=client.email, status=link.status)
-            for link, client in repository.active(db, user.id)]
+    return service.clients(db, user.id)
 
 
 @router.get("/accountants", response_model=list[LinkResponse])
 def accountants(user: User = Depends(require_role("cliente")), db: Session = Depends(get_db)):
-    return [service.response(link, accountant) for link, accountant in repository.accountants(db, user.id)]
+    return service.accountants(db, user.id)
 
 
 @router.delete("/{link_id}", status_code=204)

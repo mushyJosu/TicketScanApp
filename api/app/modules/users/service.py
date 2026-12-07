@@ -1,12 +1,6 @@
 from app.modules.users.models import User
-from app.modules.users.repository import UserRepository
+from app.modules.users.schemas import UserResponse
 
 
-class UserService:
-    """Lógica de negocio del módulo users."""
-
-    def __init__(self, repository: UserRepository) -> None:
-        self.repository = repository
-
-    def get_profile(self, user: User) -> User:
-        return user
+def get_profile(user: User) -> UserResponse:
+    return UserResponse.model_validate(user)

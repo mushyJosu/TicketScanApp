@@ -3,8 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import require_role
-from app.modules.expenses.router import MONTH_PATTERN
-from app.modules.expenses.schemas import MonthlySummary
+from app.modules.expenses.schemas import MONTH_PATTERN, MonthlySummary
 from app.modules.reviews.schemas import ReviewRequest
 from app.modules.reviews.service import mark, summary
 from app.modules.users.models import User

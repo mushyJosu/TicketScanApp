@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer
 
+MONTH_PATTERN = r"^[0-9]{4}-(0[1-9]|1[0-2])$"
+
 ExpenseCategory = Literal["comida", "super", "transporte", "otros"]
 
 # Serializa montos NUMERIC(12,2) como cadena con 2 decimales exactos (nunca float).
