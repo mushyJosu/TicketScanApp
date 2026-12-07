@@ -4,13 +4,7 @@ Proyecto académico para registrar gastos a partir de tickets. La app usa Kotlin
 
 ## Documentación
 
-- [Reglas de arquitectura y verificación](AGENTS.md)
-- [Ruta de construcción original](TicketScanApp_Ruta_de_Construccion.md)
 - [Contrato de API y datos](docs/contrato-api.md)
-- [Orden y responsables](TASKS.md)
-- [Estado y evidencias](PROGRESS.md)
-
-Consulta TASKS.md y PROGRESS.md para el orden y el estado de integración de las etapas.
 
 ## Desarrollo local
 
@@ -36,4 +30,4 @@ Crea una cuenta de prueba desde Android y elige Cliente o Contador. Al iniciar s
 
 ## Procedencia
 
-AGENTS.md y TicketScanApp_Ruta_de_Construccion.md se reproducen íntegros desde el proyecto de referencia. Josué (mushyJosu) incorporó ambos documentos al proyecto original. La ruta identifica el trabajo de Josué y Ricardo. Ricardo prepara esta base, el contrato revisado y el plan del repositorio compartido.
+El proyecto se basa en el trabajo original de Josué (mushyJosu) y Ricardo. Ricardo prepara esta base, el contrato revisado y el plan del repositorio compartido.
