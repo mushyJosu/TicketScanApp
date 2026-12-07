@@ -14,6 +14,9 @@ interface MonthlySummaryDao {
     @Upsert
     suspend fun upsert(entity: MonthlySummaryEntity)
 
+    @Query("DELETE FROM monthly_summaries WHERE userId = :userId AND month IN (:months)")
+    suspend fun invalidateMonths(userId: Int, months: List<String>)
+
     @Query("DELETE FROM monthly_summaries")
     suspend fun clearAll()
 }

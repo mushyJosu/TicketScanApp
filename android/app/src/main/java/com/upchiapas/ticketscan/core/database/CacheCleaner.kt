@@ -15,6 +15,12 @@ class CacheCleaner @Inject constructor(private val dao: MonthlySummaryDao) {
         }
     }
 
+    suspend fun invalidateIfCurrent(userId: Int, months: List<String>, isCurrent: () -> Boolean) {
+        mutex.withLock {
+            if (isCurrent()) dao.invalidateMonths(userId, months)
+        }
+    }
+
     suspend fun clear(endSession: suspend () -> Unit) {
         mutex.withLock {
             dao.clearAll()

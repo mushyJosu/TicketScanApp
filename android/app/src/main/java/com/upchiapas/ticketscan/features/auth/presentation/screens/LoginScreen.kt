@@ -1,84 +1,121 @@
 package com.upchiapas.ticketscan.features.auth.presentation.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upchiapas.ticketscan.features.auth.domain.entities.UserProfile
+import com.upchiapas.ticketscan.features.auth.domain.entities.UserRole
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginUiState
+import com.upchiapas.ticketscan.ui.theme.*
 
 @Composable
-fun LoginScreen(state: LoginUiState, onLogin: (String, String) -> Unit, onRegister: () -> Unit) {
-    var email by remember { mutableStateOf("") }
+fun LoginScreen(
+    state: LoginUiState,
+    onLogin: (String, String) -> Unit,
+    onRegister: () -> Unit,
+    clearFeedback: () -> Unit,
+) {
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
-    AuthPage {
-        Text("TicketScanApp", style = MaterialTheme.typography.headlineMedium)
-        state.notice?.let { Text(it) }
-        AuthField("Correo", email, { email = it }, state.loading, KeyboardType.Email)
-        AuthField("Contraseña", password, { password = it }, state.loading, KeyboardType.Password)
-        Button(
-            onClick = {
-                onLogin(email, password)
-                password = ""
-            },
-            enabled = !state.loading,
-        ) { Text("Iniciar sesión") }
-        TextButton(onClick = onRegister, enabled = !state.loading) { Text("Crear cuenta") }
+    if (state.error == "Tu sesión expiró. Vuelve a iniciar sesión.") {
+        TicketPage(top = 66) {
+            TicketBrand()
+            Spacer(Modifier.height(78.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TicketSymbol("!") }
+            Spacer(Modifier.height(18.dp))
+            TicketCenteredTitle("Sesión expirada", "Inicia sesión nuevamente para acceder a tus gastos.")
+            Spacer(Modifier.height(78.dp))
+            TicketButton("Volver a iniciar sesión", clearFeedback)
+        }
+        return
+    }
+
+    TicketPage(spacing = 0, top = 45, bottomBar = {
+        Box(Modifier.fillMaxWidth().padding(bottom = 20.dp), contentAlignment = Alignment.Center) {
+            Text("Tus datos permanecen protegidos.", style = MaterialTheme.typography.bodySmall, color = TicketMuted)
+        }
+    }) {
+        TicketBrand()
+        Spacer(Modifier.height(55.dp))
+        TicketHeading("Bienvenido de nuevo", "Tus gastos, en un solo lugar.")
+        Spacer(Modifier.height(62.dp))
+        state.notice?.let {
+            TicketNotice(it)
+            Spacer(Modifier.height(12.dp))
+        }
+        AuthField("Correo electrónico", email, { email = it }, state.loading, KeyboardType.Email, "correo@ejemplo.com")
+        Spacer(Modifier.height(22.dp))
+        AuthField("Contraseña", password, { password = it }, state.loading, KeyboardType.Password, "••••••••")
+        Spacer(Modifier.height(35.dp))
+        TicketButton(if (state.loading) "Iniciando sesión…" else "Iniciar sesión", {
+            onLogin(email, password)
+            password = ""
+        }, enabled = !state.loading)
+        AuthFeedback(state)
+        Spacer(Modifier.height(15.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text("¿No tienes una cuenta?", color = TicketMuted, style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onRegister, enabled = !state.loading) {
+                Text("Regístrate", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileScreen(
+    title: String,
+    profile: UserProfile,
+    state: LoginUiState,
+    onLogout: () -> Unit,
+    onLinks: (() -> Unit)? = null,
+    onContact: (() -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit)? = null,
+) {
+    val accountant = profile.role == UserRole.CONTADOR
+    TicketPage(spacing = if (accountant) 14 else 27, top = 15, bottomBar = bottomBar) {
+        TicketHeading(title, if (accountant) "Administra tu sesión de Contador." else "Administra tu sesión", if (accountant) "CUENTA" else null)
+        val identity: @Composable () -> Unit = {
+            Text(profile.name, style = MaterialTheme.typography.titleLarge)
+            Text(
+                if (accountant) "Rol: Contador · Sesión activa" else "Rol: Cliente · Sesión activa",
+                color = TicketGreen, style = MaterialTheme.typography.labelSmall,
+            )
+        }
+        if (accountant) {
+            TicketCard {
+                Text(profile.name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = TicketGreen)
+                identity()
+            }
+        } else {
+            TicketCard(Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 150.dp)) {
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    TicketSymbol(profile.name.take(1).uppercase(), size = 64)
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { identity() }
+                }
+            }
+        }
+        TicketButton("Cerrar sesión", onLogout, modifier = Modifier.fillMaxWidth().padding(top = if (accountant) 0.dp else 12.dp),
+            enabled = !state.loading, destructive = true)
+        if (onLinks != null) TicketButton("Vínculo con contador", onLinks, secondary = true)
+        if (onContact != null) TicketButton("Contáctame", onContact, secondary = true)
         AuthFeedback(state)
     }
 }
 
 @Composable
-fun ProfileScreen(title: String, profile: UserProfile, state: LoginUiState, onLogout: () -> Unit) {
-    AuthPage {
-        Text(title, style = MaterialTheme.typography.headlineMedium)
-        Text(profile.name, style = MaterialTheme.typography.titleLarge)
-        Button(onClick = onLogout, enabled = !state.loading) { Text("Cerrar sesión") }
-        AuthFeedback(state)
-    }
-}
-
-@Composable
-internal fun AuthPage(content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = content,
-        )
-    }
-}
+internal fun AuthPage(content: @Composable ColumnScope.() -> Unit) = TicketPage(content = content)
 
 @Composable
 internal fun AuthField(
@@ -87,25 +124,20 @@ internal fun AuthField(
     onChange: (String) -> Unit,
     loading: Boolean,
     keyboardType: KeyboardType = KeyboardType.Text,
+    hint: String = "",
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
+    TicketField(
+        label, value, onChange, hint = hint, enabled = !loading,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        visualTransformation = if (keyboardType == KeyboardType.Password) {
-            PasswordVisualTransformation()
-        } else {
-            VisualTransformation.None
-        },
-        singleLine = true,
-        enabled = !loading,
+        visualTransformation = if (keyboardType == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
     )
 }
 
 @Composable
 internal fun AuthFeedback(state: LoginUiState) {
-    if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+    state.error?.let {
+        Spacer(Modifier.height(10.dp))
+        TicketNotice(it, error = true)
+    }
 }

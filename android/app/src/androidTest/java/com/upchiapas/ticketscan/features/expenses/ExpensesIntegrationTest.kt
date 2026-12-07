@@ -62,16 +62,29 @@ class ExpensesIntegrationTest {
             assertEquals(BigDecimal("12.30"), created.amount)
             assertTrue(fixture.submittedBody.contains("\"amount\":\"12.30\""))
             assertTrue(repository.refreshMonthlySummary(month).isSuccess)
+            assertEquals(listOf(6, 5, 4, 3, 2, 1), repository.listExpenses(month).getOrThrow().map { it.id })
+            assertEquals(6, repository.getExpense(6).getOrThrow().id)
 
             fixture.offline = true
             assertEquals(AppException.Network, repository.refreshMonthlySummary(month).exceptionOrNull())
-            assertEquals(BigDecimal("12.30"), repository.observeMonthlySummary(month).first()?.total)
-            assertNull(repository.observeMonthlySummary(month.minusMonths(1)).first())
+            assertEquals(BigDecimal("12.30"), repository.observeMonthlySummary(month).first().getOrThrow()?.total)
+            assertNull(repository.observeMonthlySummary(month.minusMonths(1)).first().getOrThrow())
+            fixture.offline = false
+            assertTrue(repository.refreshMonthlySummary(month.plusMonths(1)).isSuccess)
+            val expenseToDelete = repository.getExpense(6).getOrThrow()
+            assertTrue(repository.deleteExpense(expenseToDelete).isSuccess)
+            assertEquals(listOf(5, 4, 3, 2, 1), repository.listExpenses(month).getOrThrow().map { it.id })
+            assertEquals(AppException.NotFound, repository.getExpense(6).exceptionOrNull())
+            assertTrue(repository.deleteExpense(expenseToDelete).isSuccess)
+            assertNull(repository.observeMonthlySummary(month).first().getOrThrow())
+            assertNull(repository.observeMonthlySummary(month.plusMonths(1)).first().getOrThrow())
+            assertTrue(repository.refreshMonthlySummary(month).isSuccess)
+
             storage.save(Session("test-other", 2, "Otra cuenta", "cliente"))
-            assertNull(repository.observeMonthlySummary(month).first())
+            assertNull(repository.observeMonthlySummary(month).first().getOrThrow())
             cleaner.clear { storage.clear() }
             storage.save(firstUser)
-            assertNull(repository.observeMonthlySummary(month).first())
+            assertNull(repository.observeMonthlySummary(month).first().getOrThrow())
         } finally {
             database.close()
         }
@@ -80,17 +93,41 @@ class ExpensesIntegrationTest {
     private class ExpenseHttpFixture {
         @Volatile var offline = false
         @Volatile var submittedBody = ""
+        @Volatile private var expenseSixDeleted = false
 
         fun respond(chain: okhttp3.Interceptor.Chain): Response {
             if (offline) throw IOException("Sin conexión")
             val request = chain.request()
             check(request.header("Authorization") == "Bearer test-first")
-            val body = if (request.method == "POST") {
-                submittedBody = Buffer().apply { request.body!!.writeTo(this) }.readUtf8()
-                EXPENSE
-            } else {
-                check(request.url.queryParameter("month") == "2026-12")
-                """{"month":"2026-12","total":"12.30","previous_month_total":"0.00","by_category":[],"latest":[$EXPENSE],"reviewed":false}"""
+            if (request.url.encodedPath == "/expenses/6") {
+                val status = when {
+                    expenseSixDeleted -> 404
+                    request.method == "DELETE" -> {
+                        expenseSixDeleted = true
+                        204
+                    }
+                    else -> 200
+                }
+                return Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
+                    .code(status).message("Expense response")
+                    .body((if (status == 200) expenseJson(6) else "").toResponseBody("application/json".toMediaType()))
+                    .build()
+            }
+            val body = when {
+                request.method == "POST" -> {
+                    submittedBody = Buffer().apply { request.body!!.writeTo(this) }.readUtf8()
+                    EXPENSE
+                }
+                request.url.encodedPath == "/expenses" -> {
+                    check(request.url.queryParameter("month") == "2026-12")
+                    ((if (expenseSixDeleted) 5 else 6) downTo 1).joinToString(prefix = "[", postfix = "]") { expenseJson(it) }
+                }
+                else -> {
+                    check(request.url.encodedPath == "/expenses/summary")
+                    val month = request.url.queryParameter("month")
+                    check(month == "2026-12" || month == "2027-01")
+                    """{"month":"$month","total":"12.30","previous_month_total":"0.00","by_category":[],"latest":[$EXPENSE],"reviewed":false}"""
+                }
             }
             return Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                 .code(200).message("OK").body(body.toResponseBody("application/json".toMediaType())).build()
@@ -108,6 +145,7 @@ class ExpensesIntegrationTest {
     }
 
     private companion object {
+        fun expenseJson(id: Int): String = EXPENSE.replace("\"id\":1", "\"id\":$id")
         const val EXPENSE = """{"id":1,"amount":"12.30","expense_date":"2026-12-05","category":"comida","created_at":"2026-12-05T12:00:00Z","updated_at":"2026-12-05T12:00:00Z"}"""
     }
 }

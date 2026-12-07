@@ -1,26 +1,23 @@
 package com.upchiapas.ticketscan.features.auth.presentation.screens
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.upchiapas.ticketscan.features.auth.domain.entities.UserRole
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginUiState
+import com.upchiapas.ticketscan.ui.theme.*
 
 @Composable
 fun RegisterScreen(
@@ -28,37 +25,46 @@ fun RegisterScreen(
     onRegister: (String, String, String, UserRole?) -> Unit,
     onBack: () -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var role by remember { mutableStateOf<UserRole?>(null) }
+    var role by rememberSaveable { mutableStateOf(UserRole.CLIENTE) }
 
-    AuthPage {
-        Text("Crear cuenta", style = MaterialTheme.typography.headlineMedium)
-        AuthField("Nombre", name, { name = it }, state.loading)
-        AuthField("Correo", email, { email = it }, state.loading, KeyboardType.Email)
-        AuthField("Contraseña", password, { password = it }, state.loading, KeyboardType.Password)
-        Text("Tipo de cuenta")
-        Row(Modifier.selectableGroup()) {
-            UserRole.entries.forEach { option ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.selectable(
-                        selected = role == option,
-                        enabled = !state.loading,
-                        role = Role.RadioButton,
-                        onClick = { role = option },
-                    ).padding(8.dp),
-                ) {
-                    RadioButton(selected = role == option, onClick = null, enabled = !state.loading)
-                    Text(if (option == UserRole.CLIENTE) "Cliente" else "Contador")
+    TicketPage(top = 34, spacing = 19) {
+        TicketBrand()
+        Spacer(Modifier.height(18.dp))
+        TicketHeading("Crea tu cuenta", "Selecciona tu rol y completa tus datos.")
+        Spacer(Modifier.height(19.dp))
+        AuthField("Nombre", name, { name = it }, state.loading, hint = "Tu nombre")
+        AuthField("Correo electrónico", email, { email = it }, state.loading, KeyboardType.Email, "correo@ejemplo.com")
+        AuthField("Contraseña", password, { password = it }, state.loading, KeyboardType.Password, "Crea una contraseña")
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Tipo de cuenta", style = MaterialTheme.typography.labelMedium)
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                UserRole.entries.forEach { option ->
+                    val selected = role == option
+                    val shape = RoundedCornerShape(12.dp)
+                    Box(
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            .background(if (selected) TicketGreen else TicketMint, shape)
+                            .border(1.dp, TicketGreen, shape)
+                            .selectable(selected, enabled = !state.loading, role = Role.RadioButton) { role = option },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (option == UserRole.CLIENTE) "Cliente" else "Contador",
+                            color = if (selected) Color.White else TicketInk, style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
+            Text("Si eliges Contador, al registrarte entrarás a tu lista de Clientes.", color = TicketMuted,
+                style = MaterialTheme.typography.bodySmall)
         }
-        Button(onClick = { onRegister(name, email, password, role) }, enabled = !state.loading) {
-            Text("Registrar")
+        TicketButton("Crear cuenta", { onRegister(name, email, password, role) }, enabled = !state.loading)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TextButton(onClick = onBack, enabled = !state.loading) { Text("¿Ya tienes cuenta? Inicia sesión") }
         }
-        TextButton(onClick = onBack, enabled = !state.loading) { Text("Volver al inicio") }
         AuthFeedback(state)
     }
 }

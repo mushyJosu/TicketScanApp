@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface ExpenseRepository {
     suspend fun createExpense(draft: ExpenseDraft): Result<Expense>
-    fun observeMonthlySummary(month: YearMonth): Flow<MonthlySummary?>
+    suspend fun listExpenses(month: YearMonth): Result<List<Expense>>
+    suspend fun getExpense(id: Int): Result<Expense>
+    suspend fun deleteExpense(expense: Expense): Result<Unit>
+    fun observeMonthlySummary(month: YearMonth): Flow<Result<MonthlySummary?>>
     suspend fun refreshMonthlySummary(month: YearMonth): Result<Unit>
 }

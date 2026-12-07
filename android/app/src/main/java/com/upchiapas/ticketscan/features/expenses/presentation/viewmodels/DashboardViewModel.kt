@@ -21,6 +21,7 @@ data class DashboardUiState(
     val refreshing: Boolean = true,
     val error: String? = null,
     val offline: Boolean = false,
+    val cacheError: String? = null,
 )
 
 @HiltViewModel
@@ -43,8 +44,13 @@ class DashboardViewModel @Inject constructor(
         refreshJob = null
         mutableState.value = DashboardUiState(month = month)
         observer = viewModelScope.launch {
-            getMonthlySummary(month).collect { summary ->
-                mutableState.update { it.copy(summary = summary) }
+            getMonthlySummary(month).collect { result ->
+                mutableState.update { current ->
+                    current.copy(
+                        summary = result.getOrElse { current.summary },
+                        cacheError = result.exceptionOrNull()?.message,
+                    )
+                }
             }
         }
         refresh()
