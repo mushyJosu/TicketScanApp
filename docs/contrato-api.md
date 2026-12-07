@@ -1,6 +1,6 @@
 # Contrato de API y esquema de datos
 
-Etapa 01. El diseño parte de la sección 4 de la [ruta de construcción](../TicketScanApp_Ruta_de_Construccion.md) y aplica las [reglas de arquitectura](../AGENTS.md). Las etapas de [TASKS.md](../TASKS.md) indican en qué orden implementar las entidades y rutas.
+Esta sección documenta el diseño de la API y su contrato de datos.
 
 ## Base de datos
 
@@ -16,7 +16,7 @@ Etapa 01. El diseño parte de la sección 4 de la [ruta de construcción](../Tic
 ## Reglas de intercambio
 
 - La API obtiene el usuario del JWT y comprueba el rol en las rutas protegidas. Los recursos de gastos se consultan por propietario. Las consultas del contador sobre un cliente requieren un vínculo activo.
-- Según AGENTS.md, los montos en JSON son cadenas con dos decimales y en Android se representan como BigDecimal. El mes usa YYYY-MM. Las fechas de gasto usan YYYY-MM-DD.
+- Los montos en JSON son cadenas con dos decimales y en Android se representan como BigDecimal. El mes usa YYYY-MM. Las fechas de gasto usan YYYY-MM-DD.
 - HTTP 401 indica autenticación faltante o inválida, 403 indica falta de permiso por rol o vínculo, 404 cubre gastos inexistentes o ajenos, 409 cubre duplicados y 422 cubre datos inválidos.
 - Las credenciales de PostgreSQL, la clave JWT y la cuenta de servicio de Firebase se configuran en el entorno del backend.
 
@@ -38,7 +38,7 @@ Para habilitar la etapa 03 se comprueban esas cuatro operaciones contra la API a
 | 04 | POST y GET /expenses, GET/PUT/DELETE /expenses/{expense_id}, GET /expenses/summary?month=YYYY-MM | Cliente, solo sus propios gastos. |
 | 05 | OCR y confirmación de gasto reutilizan el contrato de la etapa 04 | El procesamiento de la imagen ocurre en el dispositivo. |
 | 06 | POST /contact | Cualquiera de los dos roles autenticados. |
-| 07 | POST/DELETE /devices, POST /links/invitations, GET /links/invitations/pending, POST /links/invitations/{id}/accept y /reject, GET /links/clients, DELETE /links/{id} | Dispositivos del usuario actual. Contador invita y lista clientes. Cliente responde y puede revocar su vínculo. |
+| 07 | POST/DELETE /devices, POST /links/invitations, GET /links/invitations/pending, POST /links/invitations/{id}/accept y /reject, GET /links/clients, GET /links/accountants, DELETE /links/{id} | Dispositivos del usuario actual. Contador invita y lista clientes. Cliente responde y puede revocar su vínculo. |
 | 08 | GET /clients/{client_id}/summary?month=YYYY-MM, POST /clients/{client_id}/reviews | Contador con vínculo activo. Al marcar revisión se notifica al cliente. |
 
 La baja de un dispositivo usa DELETE /devices/{id}. Los eventos de notificación conservan los nombres invitation_received y month_reviewed de la ruta original.

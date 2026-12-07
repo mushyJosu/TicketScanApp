@@ -1,7 +1,7 @@
 package com.upchiapas.ticketscan.features.auth.data.repositories
 
 import com.upchiapas.ticketscan.core.common.AppException
-import com.upchiapas.ticketscan.core.common.toAppException
+import com.upchiapas.ticketscan.core.data.networkResult
 import com.upchiapas.ticketscan.core.session.domain.Session
 import com.upchiapas.ticketscan.core.session.domain.SessionStorage
 import com.upchiapas.ticketscan.features.auth.data.datasources.remote.api.AuthApi
@@ -13,14 +13,13 @@ import com.upchiapas.ticketscan.features.auth.domain.entities.UserRole
 import com.upchiapas.ticketscan.features.auth.domain.repositories.AuthRepository
 import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 
 class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApi,
     private val storage: SessionStorage,
 ) : AuthRepository {
-    override suspend fun login(email: String, password: String): Result<UserProfile> = result {
+    override suspend fun login(email: String, password: String): Result<UserProfile> = networkResult(authenticated = false, conflict = AppException.EmailInUse) {
         authenticate(email, password)
     }
 
@@ -29,12 +28,12 @@ class AuthRepositoryImpl @Inject constructor(
         email: String,
         password: String,
         role: UserRole,
-    ): Result<Unit> = result {
+    ): Result<Unit> = networkResult(authenticated = false, conflict = AppException.EmailInUse) {
         api.register(RegisterRequest(name, email, password, role.apiValue))
     }
 
-    override suspend fun restoreSession(): Result<UserProfile?> = result {
-        val session = storage.restore() ?: return@result null
+    override suspend fun restoreSession(): Result<UserProfile?> = networkResult(authenticated = false, conflict = AppException.EmailInUse) {
+        val session = storage.restore() ?: return@networkResult null
         try {
             val updated = api.profile().toSession(session.token)
             storage.save(updated)
@@ -48,7 +47,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun logout(expectedToken: String?): Result<Boolean> = result {
+    override suspend fun logout(expectedToken: String?): Result<Boolean> = networkResult(authenticated = false, conflict = AppException.EmailInUse) {
         storage.clear(expectedToken)
     }
 
@@ -58,14 +57,6 @@ class AuthRepositoryImpl @Inject constructor(
         val profile = session.toProfile()
         storage.save(session)
         return profile
-    }
-
-    private inline fun <T> result(action: () -> T): Result<T> = try {
-        Result.success(action())
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        Result.failure(error.toAppException())
     }
 }
 

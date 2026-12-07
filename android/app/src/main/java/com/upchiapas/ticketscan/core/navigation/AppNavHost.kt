@@ -5,19 +5,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.upchiapas.ticketscan.core.notifications.domain.model.NotificationRoute
 import com.upchiapas.ticketscan.features.auth.domain.entities.UserRole
 import com.upchiapas.ticketscan.features.auth.presentation.screens.AuthPage
 import com.upchiapas.ticketscan.features.auth.presentation.screens.LoginScreen
-import com.upchiapas.ticketscan.features.auth.presentation.screens.ProfileScreen
 import com.upchiapas.ticketscan.features.auth.presentation.screens.RegisterScreen
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginUiState
 import com.upchiapas.ticketscan.features.auth.presentation.viewmodels.LoginViewModel
+import com.upchiapas.ticketscan.features.contact.presentation.screens.ContactScreen
+import com.upchiapas.ticketscan.features.contact.presentation.viewmodels.ContactViewModel
 
 @Composable
-fun AppNavHost(state: LoginUiState, viewModel: LoginViewModel) {
+fun AppNavHost(
+    state: LoginUiState,
+    viewModel: LoginViewModel,
+    notification: NotificationRoute?,
+    consumeNotification: () -> Unit,
+) {
     if (state.restoring) {
         AuthPage { Text("Restaurando sesión…") }
         return
@@ -28,18 +36,18 @@ fun AppNavHost(state: LoginUiState, viewModel: LoginViewModel) {
         val navController = rememberNavController()
         LaunchedEffect(state.registered) {
             if (state.registered) {
-                navController.popBackStack("login", inclusive = false)
+                navController.popBackStack(Screen.Login.route, inclusive = false)
                 viewModel.consumeRegistration()
             }
         }
-        NavHost(navController, startDestination = "login") {
-            composable("login") {
-                LoginScreen(state, viewModel::login) {
+        NavHost(navController, startDestination = Screen.Login.route) {
+            composable(Screen.Login.route) {
+                LoginScreen(state, viewModel::login, onRegister = {
                     viewModel.clearFeedback()
-                    navController.navigate("registro")
-                }
+                    navController.navigate(Screen.Register.route)
+                }, clearFeedback = viewModel::clearFeedback)
             }
-            composable("registro") {
+            composable(Screen.Register.route) {
                 val back: () -> Unit = {
                     viewModel.clearFeedback()
                     navController.popBackStack()
@@ -49,15 +57,22 @@ fun AppNavHost(state: LoginUiState, viewModel: LoginViewModel) {
             }
         }
     } else {
-        key(profile.role) {
+        key(profile.id, profile.role) {
             val navController = rememberNavController()
             val home = when (profile.role) {
-                UserRole.CLIENTE -> "cliente"
-                UserRole.CONTADOR -> "contador"
+                UserRole.CLIENTE -> Screen.ClientHome.route
+                UserRole.CONTADOR -> Screen.AccountantHome.route
             }
+            OpenNotification(navController, profile, notification, consumeNotification)
             NavHost(navController, startDestination = home) {
-                composable("cliente") { ProfileScreen("Inicio de Cliente", profile, state, viewModel::logout) }
-                composable("contador") { ProfileScreen("Inicio de Contador", profile, state, viewModel::logout) }
+                when (profile.role) {
+                    UserRole.CLIENTE -> clientNavGraph(navController, profile, state, viewModel::logout)
+                    UserRole.CONTADOR -> accountantNavGraph(navController, profile, state, viewModel::logout)
+                }
+                composable(Screen.Contact.route) {
+                    val contact: ContactViewModel = hiltViewModel()
+                    ContactScreen(contact) { navController.popBackStack() }
+                }
             }
         }
     }
