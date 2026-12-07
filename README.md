@@ -6,13 +6,10 @@ Proyecto académico para registrar gastos a partir de tickets. La app se desarro
 
 La etapa 01 fija el esquema y el contrato para que Josué pueda implementar la API base en la etapa 02. La app Android empieza en la etapa 03, cuando esté disponible esa API.
 
-- [Reglas de arquitectura y verificación](AGENTS.md)
 - [Ruta de construcción original](TicketScanApp_Ruta_de_Construccion.md)
 - [Contrato de API y datos](docs/contrato-api.md)
-- [Orden y responsables](TASKS.md)
-- [Estado y evidencias](PROGRESS.md)
 
-Josué usa Antigravity y Ricardo usa Codex. Ambos consultan TASKS.md y PROGRESS.md en main como plan compartido. El autor abre el pull request y el otro integrante revisa e integra. El procedimiento de relevo está en TASKS.md.
+Josué usa Antigravity y Ricardo usa Codex. El autor abre el pull request y el otro integrante revisa e integra.
 
 ## Desarrollo local
 
@@ -24,4 +21,4 @@ Crea una cuenta de prueba desde Android y elige Cliente o Contador. Al iniciar s
 
 ## Procedencia
 
-AGENTS.md y TicketScanApp_Ruta_de_Construccion.md se reproducen íntegros desde el proyecto de referencia. Josué (mushyJosu) incorporó ambos documentos al proyecto original. La ruta identifica el trabajo de Josué y Ricardo. Ricardo prepara esta base, el contrato revisado y el plan del repositorio compartido.
+La ruta de construcción se reproduce del proyecto de referencia. Josué (mushyJosu) la incorporó al proyecto original. La ruta identifica el trabajo de Josué y Ricardo. Ricardo prepara esta base, el contrato revisado y el plan del repositorio compartido.

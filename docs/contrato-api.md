@@ -1,6 +1,6 @@
 # Contrato de API y esquema de datos
 
-Etapa 01. El diseño parte de la sección 4 de la [ruta de construcción](../TicketScanApp_Ruta_de_Construccion.md) y aplica las [reglas de arquitectura](../AGENTS.md). Las etapas de [TASKS.md](../TASKS.md) indican en qué orden implementar las entidades y rutas.
+El diseño parte de la sección 4 de la [ruta de construcción](../TicketScanApp_Ruta_de_Construccion.md).
 
 ## Base de datos
 
@@ -16,7 +16,7 @@ Etapa 01. El diseño parte de la sección 4 de la [ruta de construcción](../Tic
 ## Reglas de intercambio
 
 - La API obtiene el usuario del JWT y comprueba el rol en las rutas protegidas. Los recursos de gastos se consultan por propietario. Las consultas del contador sobre un cliente requieren un vínculo activo.
-- Según AGENTS.md, los montos en JSON son cadenas con dos decimales y en Android se representan como BigDecimal. El mes usa YYYY-MM. Las fechas de gasto usan YYYY-MM-DD.
+- Los montos en JSON son cadenas con dos decimales y en Android se representan como BigDecimal. El mes usa YYYY-MM. Las fechas de gasto usan YYYY-MM-DD.
 - HTTP 401 indica autenticación faltante o inválida, 403 indica falta de permiso por rol o vínculo, 404 cubre gastos inexistentes o ajenos, 409 cubre duplicados y 422 cubre datos inválidos.
 - Las credenciales de PostgreSQL, la clave JWT y la cuenta de servicio de Firebase se configuran en el entorno del backend.
 
