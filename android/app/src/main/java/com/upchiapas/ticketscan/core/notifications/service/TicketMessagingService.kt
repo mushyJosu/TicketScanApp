@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.upchiapas.ticketscan.MainActivity
+import com.upchiapas.ticketscan.core.notifications.domain.model.NotificationRoute
 import com.upchiapas.ticketscan.core.notifications.domain.usescases.RegisterDeviceUseCase
 import com.upchiapas.ticketscan.core.session.domain.SessionStorage
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,7 +30,12 @@ class TicketMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val type = message.data["type"] ?: return
-        if (type !in setOf("invitation_received", "month_reviewed")) return
+        when (type) {
+            NotificationRoute.INVITATION_RECEIVED,
+            NotificationRoute.INVITATION_ACCEPTED,
+            NotificationRoute.MONTH_REVIEWED -> Unit
+            else -> return
+        }
         val recipient = message.data["recipient"]?.toIntOrNull() ?: return
         val session = runBlocking {
             withTimeoutOrNull(2000) { runCatching { sessions.current() ?: sessions.restore() }.getOrNull() }

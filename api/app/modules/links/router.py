@@ -26,8 +26,12 @@ def pending(user: User = Depends(require_role("cliente")), db: Session = Depends
 
 
 @router.post("/invitations/{link_id}/accept")
-def accept(link_id: int, user: User = Depends(require_role("cliente")), db: Session = Depends(get_db)):
-    return {"status": service.transition(db, link_id, user.id, "pending", "active").status}
+def accept(link_id: int, tasks: BackgroundTasks, user: User = Depends(require_role("cliente")),
+           db: Session = Depends(get_db)):
+    link = service.transition(db, link_id, user.id, "pending", "active")
+    tasks.add_task(notify, link.accountant_id, "Invitación aceptada", f"{user.name} aceptó tu invitación.",
+                   {"type": "invitation_accepted"})
+    return {"status": link.status}
 
 
 @router.post("/invitations/{link_id}/reject")

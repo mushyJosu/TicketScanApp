@@ -1,5 +1,6 @@
 package com.upchiapas.ticketscan.core.notifications.data.repositories
 
+import android.util.Log
 import com.upchiapas.ticketscan.core.data.networkResult
 import com.upchiapas.ticketscan.core.notifications.data.datasources.local.FcmTokenDataSource
 import com.upchiapas.ticketscan.core.notifications.data.datasources.remote.api.DeviceApi
@@ -25,7 +26,7 @@ class DeviceRepositoryImpl @Inject constructor(
 
     override fun configured(): Boolean = fcm.configured()
 
-    override suspend fun register(token: String?): Result<Unit> = networkResult {
+    override suspend fun register(token: String?): Result<Unit> = networkResult<Unit> {
         if (!configured()) return@networkResult
         val session = sessions.current() ?: return@networkResult
         withTimeoutOrNull(6000) {
@@ -37,6 +38,8 @@ class DeviceRepositoryImpl @Inject constructor(
                 }
             }
         } ?: throw IOException("Tiempo de registro FCM agotado")
+    }.onFailure { error ->
+        Log.w("TicketScanFCM", "Error al registrar el dispositivo (${error.javaClass.simpleName})")
     }
 
     override suspend fun unregister(expectedToken: String?): Result<Unit> = networkResult {

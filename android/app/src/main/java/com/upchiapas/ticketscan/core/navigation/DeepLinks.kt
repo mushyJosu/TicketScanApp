@@ -16,10 +16,17 @@ internal fun OpenNotification(
     consumeNotification: () -> Unit,
 ) {
     LaunchedEffect(notification, profile.id) {
-        if (notification?.recipient == profile.id && profile.role == UserRole.CLIENTE) {
+        if (notification?.recipient == profile.id) {
             when (notification.type) {
-                "invitation_received" -> navController.navigate(Screen.Links.route) { launchSingleTop = true }
-                "month_reviewed" -> {
+                NotificationRoute.INVITATION_RECEIVED -> if (profile.role == UserRole.CLIENTE) {
+                    navController.navigate(Screen.Links.route) { launchSingleTop = true }
+                }
+                NotificationRoute.INVITATION_ACCEPTED -> if (profile.role == UserRole.CONTADOR) {
+                    navController.navigate(Screen.AccountantHome.route) {
+                        popUpTo(Screen.AccountantHome.route) { inclusive = true }
+                    }
+                }
+                NotificationRoute.MONTH_REVIEWED -> if (profile.role == UserRole.CLIENTE) {
                     navController.popBackStack(Screen.ClientHome.route, inclusive = false)
                     notification.month?.let { month ->
                         if (runCatching { YearMonth.parse(month) }.isSuccess) {
