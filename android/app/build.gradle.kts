@@ -1,4 +1,6 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 import java.net.URI
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -6,15 +8,31 @@ plugins {
     alias(libs.plugins.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
 }
 
-val apiUrl = URI(providers.gradleProperty("ticketscan.apiUrl").orElse("http://10.0.2.2:8000/").get())
-require(apiUrl.scheme in setOf("http", "https") && apiUrl.host != null &&
-    apiUrl.userInfo == null && apiUrl.query == null && apiUrl.fragment == null &&
-    apiUrl.path.endsWith("/")
-) {
-    "ticketscan.apiUrl debe ser una URL HTTP o HTTPS terminada en /"
+googleServices {
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
+
+fun ticketScanApiUrl(value: String): String {
+    val url = URI(value)
+    require(url.scheme in setOf("http", "https") && url.host != null &&
+        url.userInfo == null && url.query == null && url.fragment == null &&
+        url.path.endsWith("/")
+    ) {
+        "ticketscan.apiUrl debe ser una URL HTTP o HTTPS terminada en /"
+    }
+    return url.toASCIIString()
+}
+
+val apiUrlOverride = providers.gradleProperty("ticketscan.apiUrl").orNull
+val apiUrl = ticketScanApiUrl(apiUrlOverride ?: "http://10.0.2.2:8000/")
+val localProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.orNull?.reader()?.use { load(it) }
+}
+val debugApiUrl = ticketScanApiUrl(apiUrlOverride ?: localProperties.getProperty("ticketscan.apiUrl") ?: apiUrl)
 
 android {
     namespace = "com.upchiapas.ticketscan"
@@ -28,34 +46,23 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        val firebaseFile = project.file("google-services.json")
-        if (firebaseFile.isFile) {
-            val firebase = groovy.json.JsonSlurper().parse(firebaseFile) as Map<*, *>
-            val info = firebase["project_info"] as Map<*, *>
-            val clients = firebase["client"] as List<*>
-            val client = clients.map { it as Map<*, *> }.first {
-                val ci = it["client_info"] as Map<*, *>
-                (ci["android_client_info"] as Map<*, *>)["package_name"] == "com.upchiapas.ticketscan"
-            }
-            val ci = client["client_info"] as Map<*, *>
-            val key = (client["api_key"] as List<*>).first() as Map<*, *>
-            resValue("string", "google_app_id", ci["mobilesdk_app_id"].toString())
-            resValue("string", "google_api_key", key["current_key"].toString())
-            resValue("string", "gcm_defaultSenderId", info["project_number"].toString())
-            resValue("string", "project_id", info["project_id"].toString())
-        }
         for (channel in listOf("EMAIL", "PHONE", "WHATSAPP")) {
             val value = providers.gradleProperty("ticketscan.support" + channel).orElse("").get()
             buildConfigField("String", "SUPPORT_" + channel, groovy.json.JsonOutput.toJson(value))
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "API_URL", "\"${apiUrl.toASCIIString()}\"")
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
+    }
+
+    buildTypes {
+        getByName("debug") {
+            buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
+        }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
-        resValues = true
     }
 }
 
@@ -64,7 +71,9 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.mlkit.text)
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)

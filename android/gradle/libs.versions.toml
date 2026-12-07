@@ -9,9 +9,11 @@ lifecycle = "2.11.0"
 retrofit = "3.0.0"
 serialization = "1.8.0"
 room = "2.7.1"
+googleServices = "4.6.0"
+firebaseBom = "35.2.0"
 
 [libraries]
-firebase-messaging = { module = "com.google.firebase:firebase-messaging", version = "24.1.2" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 camera-camera2 = { module = "androidx.camera:camera-camera2", version = "1.4.1" }
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version = "1.4.1" }
 camera-view = { module = "androidx.camera:camera-view", version = "1.4.1" }
@@ -34,6 +36,8 @@ retrofit-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-se
 serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -41,3 +45,4 @@ compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
